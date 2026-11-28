@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Follow-up System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Reem+Kufi:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Arabic:ital,wght@0,400;0,600;0,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a surveillance-archive console, exact and quiet, applied to a sales floor
+   IDEA: the reference's "systemic archive" HUD — leads are tracked records, the pipeline is a radar
+   PICTURE: rep = record cards; manager = pipeline radar reticle flanked by archival modules
+   COLOUR and TYPE: pale blue-grey ground, black ink, salmon red only for overdue; Orbitron / Reem Kufi titles, Plex Mono codes
+   LAYOUT: bracketed frame, black module header bars, three-column console that stacks on phones */
+:root{color-scheme:light;--bg:#d2dbde;--pn:#dae2e4;--ink:#111315;--mut:#59636a;--ln:#8b979c;--g:#9ba5a9;--red:#e0675a;--disp:"Orbitron","Reem Kufi",sans-serif;--mono:"IBM Plex Mono","IBM Plex Sans Arabic",monospace}
+[lang=ar]{--disp:"Reem Kufi","Orbitron",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.cn{--c:var(--ink);background:linear-gradient(var(--c),var(--c)) top left/16px 2px,linear-gradient(var(--c),var(--c)) top left/2px 16px,linear-gradient(var(--c),var(--c)) top right/16px 2px,linear-gradient(var(--c),var(--c)) top right/2px 16px,linear-gradient(var(--c),var(--c)) bottom left/16px 2px,linear-gradient(var(--c),var(--c)) bottom left/2px 16px,linear-gradient(var(--c),var(--c)) bottom right/16px 2px,linear-gradient(var(--c),var(--c)) bottom right/2px 16px;background-repeat:no-repeat}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(12px,2.5vw,28px)}
+.frame{border:1px solid var(--ln);padding:clamp(12px,2vw,24px);position:relative}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;border-bottom:1px solid var(--ln);padding-bottom:18px;margin-bottom:18px}
+.k{font-family:var(--mono);font-size:13px;font-weight:600;text-transform:uppercase}
+h1{font-family:var(--disp);font-weight:900;font-size:clamp(30px,5.4vw,60px);line-height:1;margin:4px 0 8px;text-transform:uppercase;text-wrap:balance;letter-spacing:.01em}
+[lang=ar] h1{font-weight:700;letter-spacing:0;line-height:1.15}
+.sub{margin:0;color:var(--mut)}
+.hud{display:grid;gap:8px;justify-items:end}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:transparent;cursor:pointer;font-family:var(--mono);font-size:14px;font-weight:600;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap;border-radius:0}
+.btn.on,.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:hover{outline:1px solid var(--ink);outline-offset:2px}
+:focus-visible{outline:2px solid var(--ink)!important;outline-offset:2px}
+.ticks{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px;color:var(--mut)}
+.ticks b{color:var(--ink)}
+.mod{border:1px solid var(--ln);background:var(--pn);display:flex;flex-direction:column}
+.mh{background:var(--ink);color:var(--bg);display:flex;justify-content:space-between;gap:8px;padding:6px 12px;font-family:var(--mono);font-size:13px;font-weight:600;text-transform:uppercase}
+.mb{padding:14px;flex:1}
+.mt{font-weight:700;font-style:italic;text-transform:uppercase;font-size:18px;margin:0 0 12px;letter-spacing:.03em}
+[lang=ar] .mt{font-style:normal}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));border:1px solid var(--ln);margin-bottom:16px}
+.kpi{padding:12px 14px;border-inline-end:1px solid var(--ln)}
+.kpi:last-child{border:0}
+.kpi b{display:block;font-family:"Orbitron",sans-serif;font-weight:700;font-size:clamp(22px,3vw,30px);line-height:1.2;white-space:nowrap}
+.kpi.r b{color:var(--red)}
+.con{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.rcon{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:14px}
+@media(max-width:980px){.con{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.con .rad{grid-column:1/-1;order:-1}}
+@media(max-width:760px){.con,.rcon{grid-template-columns:minmax(0,1fr)}}
+.chk{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:0;border-bottom:1px solid var(--ln);cursor:pointer;font-family:var(--mono);font-size:14px;font-weight:600;text-transform:uppercase;text-align:start;padding:0 2px}
+.chk i{width:16px;height:16px;border:1.5px solid var(--ink);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px}
+.chk.on i{background:var(--ink);color:var(--bg)}
+.chk span{flex:1}.chk em{font-style:normal;color:var(--mut)}
+.f input,.f select,.srch{width:100%;min-height:44px;border:1px solid var(--ln);background:var(--bg);padding:0 10px;font-size:16px;border-radius:0}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.rec{border:1px solid var(--ln);background:var(--pn);display:flex;flex-direction:column}
+.rec.od .mh{background:var(--red);color:var(--ink)}
+.rec .mb{display:grid;gap:8px}
+.nm{font-weight:700;font-size:18px;line-height:1.25}
+.fl{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--ln);padding:2px 0;font-size:14px}
+.fl span:first-child{font-family:var(--mono);font-size:13px;color:var(--mut);text-transform:uppercase}
+.fl span:last-child{font-weight:600;text-align:end}
+.st{display:inline-block;font-family:var(--mono);font-size:13px;font-weight:600;padding:3px 10px;border:1px solid var(--ink);white-space:nowrap;text-transform:uppercase}
+.st.today{background:var(--ink);color:var(--bg)}.st.r{background:var(--red);border-color:var(--red)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.acts select{min-height:44px;border:1px solid var(--ink);background:transparent;padding:0 6px;flex:1 1 110px;border-radius:0;font-family:var(--mono);font-size:14px}
+.empty{padding:40px 16px;text-align:center;border:1px dashed var(--ln);font-family:var(--mono)}
+.rad svg{width:100%;height:auto;display:block;max-width:420px;margin:0 auto}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:8px}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:10px;height:10px;border-radius:50%;background:var(--ink);display:inline-block}.leg i.r{background:var(--red)}.leg i.o{background:none;border:1px solid var(--ink)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:170px;border-bottom:1px solid var(--ink);padding:0 4px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.bars b{display:block;width:100%;background:var(--ink);transition:height .5s}.bars div:nth-child(even) b{background:var(--g)}
+.bars em{font-style:normal;font-family:var(--mono);font-size:13px}
+.blab{display:flex;gap:8px;padding:6px 4px 0}.blab span{flex:1;text-align:center;font-size:13px;line-height:1.2;color:var(--mut)}
+.stuck{display:grid;gap:0}.stuck div{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.stuck .redb{display:inline-block;background:var(--red);padding:1px 8px;font-family:var(--mono);font-size:13px;font-weight:600;justify-self:start}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--ln);text-align:start}
+th{font-family:var(--mono);font-size:13px;font-weight:600;text-transform:uppercase;color:var(--mut)}td.n,th.n{text-align:end;white-space:nowrap}
+td.bad{background:var(--red);font-weight:700}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px;padding-top:12px;border-top:1px solid var(--ln);color:var(--mut)}
+.foot button{background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px;color:var(--ink)}
+.ov{position:fixed;inset:0;background:rgba(17,19,21,.5);display:none;place-items:center;padding:16px;z-index:9}
+.ov.show{display:grid}
+.dlg{background:var(--bg);width:min(460px,100%);max-height:90vh;overflow:auto;border:1px solid var(--ink)}
+.f{display:grid;gap:12px;padding:16px}.f label{display:grid;gap:4px;font-family:var(--mono);font-size:13px;text-transform:uppercase;color:var(--mut)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;font-family:var(--mono);font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
+.toast.show{opacity:1}
+.scan{animation:sw 6s linear infinite;transform-origin:200px 200px}@keyframes sw{to{transform:rotate(360deg)}}
+@media(max-width:600px){header{grid-template-columns:minmax(0,1fr)}.hud{justify-items:start}.kpi{border-inline-end:0;border-bottom:1px solid var(--ln)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mut);font-family:var(--mono);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.scan{animation:none}.bars b,.toast{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap"><div class="frame cn">
+<header>
+  <div><div class="k" id="kick"></div><h1 id="bTitle"></h1><p class="sub" id="bSub"></p></div>
+  <div class="hud"><div class="tabs"><button class="btn" id="tRep"></button><button class="btn" id="tMgr"></button><button class="btn" id="tLang"></button></div>
+  <div class="mono" id="clock"></div></div>
+</header>
+<main id="app"></main>
+</div></div>
+<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="mh"><span id="dT"></span><span>REC-NEW</span></div><form class="f" id="fm"></form></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const T={
+en:{dir:'ltr',kick:'Sales ops // Archive',title:'Sales Follow-up System',sub:'Lead tracking & pipeline surveillance · Real estate · Baghdad',rep:'Rep console',mgr:'Manager console',lang:'العربية',
+zone:'Zone: Baghdad-01',seg:'Segment: Real estate',tc:'Timecode',
+hiRep:n=>`Operator: ${n}`,viewing:'Operator',filters:'Detection filters',
+due:'Due today',od:'Overdue',act:'All active',cls:'Closed',newW:'New · 7 days',search:'Search client or area',add:'+ New lead',
+wa:'WhatsApp ›',done:'✓ Done',budget:'Budget',last:'Last contact',type:'Type',area:'Area',src:'Source',
+nextL:d=>d===0?'Follow up today':d>0?`Follow up in ${d}d`:`Overdue ${-d}d`,
+ago:d=>d===0?'today':`${d}d ago`,empty:'No records in this filter. Good work.',records:'Recorded leads',
+pipe:'Open pipeline',fc:'Weighted forecast',won:'Won · 30 days',odAll:'Overdue follow-ups',rate:'Win rate',
+radar:'Pipeline radar',radarSub:'Center = closest to closing',byStage:'Deals by stage',stuck:'Stuck deals',stuckSub:'No contact for 7+ days',noStuck:'No stuck deals.',daysNo:d=>`${d} days silent`,
+score:'Rep scorecard · 30 days',cols:['Rep','Leads','Follow-ups 7d','Overdue','Won','Win rate','Avg deal'],
+legA:'Active',legO:'Overdue',
+sample:'Sample data for demonstration. Not real clients.',reset:'Reset demo data',
+newT:'New lead',name:'Client name',phone:'WhatsApp number',assign:'Assign to',save:'Save lead',cancel:'Cancel',
+saved:'Lead recorded. Follow-up set for today.',logged:'Logged. Next follow-up in 3 days.',
+stages:['New','Contacted','Site visit','Negotiation','Won','Lost'],
+types:['Apartment','House','Land','Villa'],
+areas:['Al-Mansour','Al-Jadriya','Zayouna','Karrada','Al-Yarmouk','Bismayah','Adhamiya','Al-Qadisiya'],
+srcs:['Instagram','Facebook ad','Referral','Office walk-in'],
+msg:(c,r,t,a)=>`Hello ${c}, this is ${r} from Demo Realty about the ${t.toLowerCase()} in ${a}. Would a viewing this week suit you?`},
+ar:{dir:'rtl',kick:'عمليات المبيعات // الأرشيف',title:'نظام متابعة المبيعات',sub:'تتبع العملاء ومراقبة خط المبيعات · العقارات · بغداد',rep:'واجهة المندوب',mgr:'واجهة المدير',lang:'English',
+zone:'المنطقة: بغداد-01',seg:'القطاع: العقارات',tc:'التوقيت',
+hiRep:n=>`المندوب: ${n}`,viewing:'المندوب',filters:'فلاتر الرصد',
+due:'متابعة اليوم',od:'متأخرة',act:'كل النشطة',cls:'مغلقة',newW:'جديد · 7 أيام',search:'ابحث باسم العميل أو المنطقة',add:'+ عميل جديد',
+wa:'واتساب ›',done:'✓ تمت',budget:'الميزانية',last:'آخر تواصل',type:'النوع',area:'المنطقة',src:'المصدر',
+nextL:d=>d===0?'المتابعة اليوم':d>0?`المتابعة بعد ${d} يوم`:`متأخرة ${-d} يوم`,
+ago:d=>d===0?'اليوم':`قبل ${d} يوم`,empty:'لا توجد سجلات في هذا الفلتر. عمل ممتاز.',records:'سجلات العملاء',
+pipe:'الصفقات المفتوحة',fc:'التوقع المرجّح',won:'تم البيع · 30 يوم',odAll:'متابعات متأخرة',rate:'نسبة الإغلاق',
+radar:'رادار المبيعات',radarSub:'المركز = الأقرب للإغلاق',byStage:'الصفقات حسب المرحلة',stuck:'صفقات متوقفة',stuckSub:'بدون تواصل 7 أيام أو أكثر',noStuck:'لا توجد صفقات متوقفة.',daysNo:d=>`${d} يوم بدون تواصل`,
+score:'تقييم المندوبين · 30 يوم',cols:['المندوب','العملاء','متابعات 7 أيام','متأخرة','مغلقة','نسبة الإغلاق','متوسط الصفقة'],
+legA:'نشطة',legO:'متأخرة',
+sample:'بيانات تجريبية للعرض فقط، ليست عملاء حقيقيين.',reset:'إعادة البيانات التجريبية',
+newT:'عميل جديد',name:'اسم العميل',phone:'رقم الواتساب',assign:'تعيين إلى',save:'حفظ',cancel:'إلغاء',
+saved:'تم تسجيل العميل. المتابعة اليوم.',logged:'تم التسجيل. المتابعة القادمة بعد 3 أيام.',
+stages:['جديد','تم التواصل','زيارة العقار','تفاوض','تم البيع','خسارة'],
+types:['شقة','بيت','أرض','فيلا'],
+areas:['المنصور','الجادرية','زيونة','الكرادة','اليرموك','بسماية','الأعظمية','القادسية'],
+srcs:['انستغرام','إعلان فيسبوك','توصية','زيارة المكتب'],
+msg:(c,r,t,a)=>`مرحبا ${c}، معك ${r} من شركة العقار التجريبية بخصوص ${t} في ${a}. يناسبك نحدد موعد لزيارة العقار هذا الأسبوع؟`}
+};
+const REPS=[['علي حسن','Ali Hassan'],['زينب كريم','Zainab Kareem'],['مصطفى جبار','Mustafa Jabbar'],['نور سعد','Noor Saad']];
+const NAMES=[['أحمد العبيدي','Ahmed Al-Obaidi'],['سارة محمد','Sara Mohammed'],['حيدر علي','Haider Ali'],['مريم جاسم','Maryam Jasim'],['عمر الدليمي','Omar Al-Dulaimi'],['فاطمة حسين','Fatima Hussein'],['كرار عباس','Karrar Abbas'],['رنا يوسف','Rana Yousif'],['محمد الجبوري','Mohammed Al-Jubouri'],['هدى كاظم','Huda Kadhim'],['ياسر طارق','Yasir Tariq'],['دعاء سلمان','Duaa Salman'],['حسين الربيعي','Hussein Al-Rubaie'],['زهراء فلاح','Zahraa Falah'],['سيف نبيل','Saif Nabil'],['آية ماجد','Aya Majid'],['مهند قاسم','Muhannad Qasim'],['شهد رعد','Shahad Raad'],['باسم الساعدي','Basim Al-Saadi'],['لمى وليد','Lama Waleed'],['أنس صباح','Anas Sabah'],['نبأ حامد','Naba Hamid'],['علاء التميمي','Alaa Al-Tamimi'],['رقية عادل','Ruqaya Adel'],['منتظر هادي','Muntadher Hadi'],['تبارك سعد','Tabarak Saad'],['جعفر الخفاجي','Jaafar Al-Khafaji'],['ريام ناصر','Riyam Nasser'],['زيد مهدي','Zaid Mahdi'],['إسراء خالد','Israa Khalid']];
+const PROB=[.1,.2,.4,.7,1,0],PRICE=[[90,220],[180,450],[60,300],[400,900]];
+const KEY='sfs-demo-v1';
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+function makeData(){seed=11;return NAMES.map((n,i)=>{
+  const rep=i%4,type=ri(0,3),r=rnd();
+  const stage=r<.16?0:r<.38?1:r<.56?2:r<.72?3:r<.88?4:5;
+  const created=-ri(3,45),last=Math.min(0,created+ri(0,-created));
+  const log=[];const k=ri(1,5);for(let j=0;j<k;j++)log.push(ri(created,last));log.push(last);
+  let next=null;if(stage<4)next=i<8&&i%4===0?0:ri(-6,4);
+  if(i===4||i===12)next=0;if(i===8)next=-2;
+  return{id:i+1,n,phone:'96477'+String(10000000+i*7351).slice(0,8),area:ri(0,7),type,budget:ri(PRICE[type][0],PRICE[type][1])*1000,stage,rep,src:ri(0,3),created,last,next,log,closed:stage>=4?last:null}})}
+const today=()=>Math.floor(Date.now()/864e5);
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.leads){const sh=s.day-today();if(sh)s.leads.forEach(l=>{for(const f of['created','last','next','closed'])if(l[f]!=null)l[f]+=sh;l.log=l.log.map(x=>x+sh)});s.day=today();return s}}catch(e){}
+  return{day:today(),leads:makeData(),lang:'ar',me:0,filter:'due',q:''}}
+let state=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=()=>T[state.lang],li=()=>state.lang==='ar'?0:1;
+const nm=l=>Array.isArray(l.n)?l.n[li()]:l.n;
+const usd=v=>'$'+Math.round(v).toLocaleString('en-US');
+const cmp=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':usd(v);
+const rid=l=>'REC-'+String(l.id%10000).padStart(4,'0');
+const app=document.getElementById('app'),clock=document.getElementById('clock');
+const view=()=>location.hash==='#manager'?'manager':'rep';
+function tick(){const d=new Date(),p=x=>String(x).padStart(2,'0');clock.textContent=`${L().tc} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} · ${L().zone}`}
+function render(){
+  const t=L();document.documentElement.lang=state.lang;document.documentElement.dir=t.dir;
+  kick.textContent=t.kick;bTitle.textContent=t.title;bSub.textContent=t.sub;tRep.textContent=t.rep;tMgr.textContent=t.mgr;tLang.textContent=t.lang;
+  tRep.classList.toggle('on',view()==='rep');tMgr.classList.toggle('on',view()==='manager');tick();
+  app.innerHTML=(view()==='rep'?repView():mgrView())+`<div class="foot mono"><span>${t.sample}</span><span>${t.seg} · 20|26</span><button id="rst">${t.reset}</button></div>`;
+}
+function repView(){
+  const t=L(),me=state.me,mine=state.leads.filter(l=>l.rep===me);
+  const act=mine.filter(l=>l.stage<4),due=act.filter(l=>l.next===0),od=act.filter(l=>l.next<0),nw=mine.filter(l=>l.created>=-7);
+  const sets={due:[...od,...due],od,act,cls:mine.filter(l=>l.stage>=4)};
+  let list=sets[state.filter]||sets.due;const q=state.q.trim().toLowerCase();
+  if(q)list=list.filter(l=>(nm(l)+' '+t.areas[l.area]).toLowerCase().includes(q));
+  list=[...list].sort((a,b)=>(a.next??99)-(b.next??99));
+  const chk=(k,lab,c)=>`<button class="chk ${state.filter===k?'on':''}" data-f="${k}"><i>${state.filter===k?'✓':''}</i><span>${lab}</span><em>${String(c).padStart(2,'0')}</em></button>`;
+  return`<div class="kpis"><div class="kpi"><span class="k">${t.due}</span><b>${due.length}</b></div><div class="kpi r"><span class="k">${t.od}</span><b>${od.length}</b></div><div class="kpi"><span class="k">${t.act}</span><b>${act.length}</b></div><div class="kpi"><span class="k">${t.newW}</span><b>${nw.length}</b></div></div>
+  <div class="rcon"><aside class="mod"><div class="mh"><span>${t.hiRep(REPS[me][li()])}</span><span>01</span></div><div class="mb f" style="padding:14px">
+    <label for="me">${t.viewing}<select id="me">${REPS.map((r,i)=>`<option value="${i}" ${i===me?'selected':''}>${r[li()]}</option>`).join('')}</select></label>
+    <input id="q" class="srch" type="search" placeholder="${t.search}" value="${esc(state.q)}">
+    <button class="btn pri" id="addB" style="justify-content:center">${t.add}</button>
+    <div><p class="mt" style="margin:8px 0 4px">${t.filters}</p>${chk('due',t.due+' + '+t.od,od.length+due.length)}${chk('od',t.od,od.length)}${chk('act',t.act,act.length)}${chk('cls',t.cls,sets.cls.length)}</div>
+  </div></aside>
+  <section><p class="mt">${t.records} <span class="mono" style="font-style:normal;color:var(--mut)">[${list.length}]</span></p>
+  ${list.length?`<div class="list">${list.map(card).join('')}</div>`:`<div class="empty">${t.empty}</div>`}</section></div>`}
+function card(l){
+  const t=L(),open=l.stage<4,cls=l.next<0?'r':l.next===0?'today':'';
+  const msg=t.msg(nm(l),REPS[l.rep][li()],t.types[l.type],t.areas[l.area]);
+  return`<article class="rec ${open&&l.next<0?'od':''}"><div class="mh"><span>${rid(l)}</span><span>${t.stages[l.stage]}</span></div><div class="mb">
+  <div class="nm">${esc(nm(l))}</div>
+  <div class="fl"><span>${t.type}</span><span>${t.types[l.type]}</span></div>
+  <div class="fl"><span>${t.area}</span><span>${t.areas[l.area]}</span></div>
+  <div class="fl"><span>${t.budget}</span><span>${usd(l.budget)}</span></div>
+  <div class="fl"><span>${t.src}</span><span>${t.srcs[l.src]}</span></div>
+  <div class="fl"><span>${t.last}</span><span>${t.ago(-l.last)}</span></div>
+  ${open?`<div><span class="st ${cls}">${t.nextL(l.next)}</span></div>`:''}
+  <div class="acts"><a class="btn" href="https://wa.me/${esc(l.phone)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${t.wa}</a>
+  ${open?`<button class="btn pri" data-done="${l.id}">${t.done}</button>`:''}
+  <select data-stage="${l.id}" aria-label="stage">${t.stages.map((s,i)=>`<option value="${i}" ${i===l.stage?'selected':''}>${s}</option>`).join('')}</select></div></div></article>`}
+function radar(act){
+  const R=[170,128,86,44];let s='';
+  for(let a=0;a<360;a+=10){const r1=a%30?184:178,x=Math.cos(a*Math.PI/180),y=Math.sin(a*Math.PI/180);s+=`<line x1="${200+x*r1}" y1="${200+y*r1}" x2="${200+x*190}" y2="${200+y*190}" stroke="#111315" stroke-width="1"/>`}
+  const dots=act.map(l=>{const ang=(l.id*137.5)%360*Math.PI/180,rr=R[l.stage]-6+(l.id%3)*6,x=200+Math.cos(ang)*rr,y=200+Math.sin(ang)*rr,sz=3+l.budget/180000,o=l.next<0;
+    return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sz.toFixed(1)}" fill="${o?'#e0675a':'#111315'}" stroke="${o?'#111315':'none'}"><title>${esc(nm(l))} · ${usd(l.budget)}</title></circle>`}).join('');
+  return`<svg viewBox="0 0 400 400" role="img" aria-label="radar">
+  <circle cx="200" cy="200" r="190" fill="none" stroke="#111315" stroke-width="1.5"/>${s}
+  ${R.map((r,i)=>`<circle cx="200" cy="200" r="${r}" fill="none" stroke="#8b979c" stroke-width="1" ${i%2?'stroke-dasharray="3 4"':''}/>`).join('')}
+  <line x1="0" y1="200" x2="400" y2="200" stroke="#111315" stroke-width=".8"/><line x1="200" y1="0" x2="200" y2="400" stroke="#111315" stroke-width=".8"/>
+  <g class="scan"><path d="M200 200 L200 10 A190 190 0 0 1 334 66 Z" fill="#111315" opacity=".07"/></g>
+  <rect x="192" y="0" width="16" height="5" fill="#111315"/><rect x="192" y="395" width="16" height="5" fill="#111315"/>
+  ${dots}<circle cx="200" cy="200" r="12" fill="#111315"/><circle cx="200" cy="200" r="20" fill="none" stroke="#111315" stroke-width="2"/></svg>`}
+function mgrView(){
+  const t=L(),A=state.leads,act=A.filter(l=>l.stage<4);
+  const pipe=act.reduce((s,l)=>s+l.budget,0),fc=act.reduce((s,l)=>s+l.budget*PROB[l.stage],0);
+  const won=A.filter(l=>l.stage===4&&l.closed>=-30),wonV=won.reduce((s,l)=>s+l.budget,0);
+  const od=act.filter(l=>l.next<0).length,closedN=A.filter(l=>l.stage>=4&&l.closed>=-30).length;
+  const rate=closedN?Math.round(won.length/closedN*100):0;
+  const st=[0,1,2,3,4].map(i=>A.filter(l=>l.stage===i&&(i<4||l.closed>=-30)).length),mx=Math.max(...st,1);
+  const stuck=act.filter(l=>l.last<=-7).sort((a,b)=>a.last-b.last);
+  const rows=REPS.map((r,i)=>{const m=A.filter(l=>l.rep===i),w=m.filter(l=>l.stage===4&&l.closed>=-30),c=m.filter(l=>l.stage>=4&&l.closed>=-30).length;
+    const fu=m.reduce((s,l)=>s+l.log.filter(x=>x>=-7).length,0),o=m.filter(l=>l.stage<4&&l.next<0).length,wv=w.reduce((s,l)=>s+l.budget,0);
+    return{r:r[li()],n:m.length,fu,o,w:w.length,rate:c?Math.round(w.length/c*100):0,avg:w.length?wv/w.length:0,wv}}).sort((a,b)=>b.wv-a.wv);
+  return`<div class="kpis"><div class="kpi"><span class="k">${t.pipe}</span><b>${cmp(pipe)}</b></div><div class="kpi"><span class="k">${t.fc}</span><b>${cmp(fc)}</b></div><div class="kpi"><span class="k">${t.won}</span><b>${won.length} · ${cmp(wonV)}</b></div><div class="kpi r"><span class="k">${t.odAll}</span><b>${od}</b></div><div class="kpi"><span class="k">${t.rate}</span><b>${rate}%</b></div></div>
+  <div class="con">
+   <section class="mod"><div class="mh"><span>Module 01</span><span>20|26</span></div><div class="mb"><p class="mt">${t.byStage}</p>
+    <div class="bars">${st.map(c=>`<div><em>${c}</em><b style="height:${Math.max(c/mx*85,3)}%"></b></div>`).join('')}</div>
+    <div class="blab">${t.stages.slice(0,5).map(s=>`<span>${s}</span>`).join('')}</div></div></section>
+   <section class="mod rad cn"><div class="mh"><span>${t.radar}</span><span>${act.length} ACT</span></div><div class="mb">${radar(act)}
+    <div class="leg mono"><span><i></i>${t.legA}</span><span><i class="r"></i>${t.legO}</span><span><i class="o"></i>${t.radarSub}</span></div>
+    <div class="leg mono">${t.stages.slice(0,4).map((s,i)=>`<span>${'○'.repeat(4-i)} ${s}</span>`).join('')}</div></div></section>
+   <section class="mod"><div class="mh"><span>Module 02</span><span>${String(stuck.length).padStart(2,'0')}</span></div><div class="mb"><p class="mt">${t.stuck}</p><p class="mono" style="margin:-6px 0 6px;color:var(--mut)">${t.stuckSub}</p>
+    <div class="stuck">${stuck.length?stuck.slice(0,5).map(l=>`<div><b>${esc(nm(l))}</b><span class="mono">${t.stages[l.stage]} · ${usd(l.budget)} · ${REPS[l.rep][li()]}</span><span class="redb">${t.daysNo(-l.last)}</span></div>`).join(''):`<div>${t.noStuck}</div>`}</div></div></section>
+  </div>
+  <section class="mod"><div class="mh"><span>${t.score}</span><span>Module 03</span></div><div class="mb"><table class="stack"><thead><tr>${t.cols.map((c,i)=>`<th class="${i?'n':''}">${c}</th>`).join('')}</tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${r.r}</b></td><td class="n">${r.n}</td><td class="n">${r.fu}</td><td class="n ${r.o>2?'bad':''}">${r.o}</td><td class="n">${r.w}</td><td class="n">${r.rate}%</td><td class="n">${r.avg?usd(r.avg):'–'}</td></tr>`).join('')}</tbody></table></div></section>`}
+const toastEl=document.getElementById('toast');let tt;
+function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2200)}
+function openAdd(){const t=L(),o=a=>a.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
+  dT.textContent=t.newT;
+  fm.innerHTML=`<label>${t.name}<input name="n" required></label><label>${t.phone}<input name="p" type="tel" inputmode="tel" value="964770" required></label>
+  <label>${t.area}<select name="a">${o(t.areas)}</select></label><label>${t.type}<select name="ty">${o(t.types)}</select></label>
+  <label>${t.budget} (USD)<input name="b" type="number" min="0" step="5000" value="150000"></label><label>${t.src}<select name="s">${o(t.srcs)}</select></label>
+  <label>${t.assign}<select name="r">${o(REPS.map(r=>r[li()]))}</select></label>
+  <div class="acts"><button class="btn pri" type="submit">${t.save}</button><button class="btn" type="button" id="cx">${t.cancel}</button></div>`;
+  fm.r.value=state.me;ov.classList.add('show');fm.n.focus()}
+fm.addEventListener('submit',e=>{e.preventDefault();
+  state.leads.unshift({id:Date.now()%100000,n:fm.n.value.trim(),phone:fm.p.value.replace(/\D/g,''),area:+fm.a.value,type:+fm.ty.value,budget:+fm.b.value||0,stage:0,rep:+fm.r.value,src:+fm.s.value,created:0,last:0,next:0,log:[0],closed:null});
+  ov.classList.remove('show');save();render();toast(L().saved)});
+ov.addEventListener('click',e=>{if(e.target===ov||e.target.id==='cx')ov.classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')ov.classList.remove('show')});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.f){state.filter=b.dataset.f;save();render()}
+  else if(b.dataset.done){const l=state.leads.find(x=>x.id==b.dataset.done);l.log.push(0);l.last=0;l.next=3;if(l.stage===0)l.stage=1;save();render();toast(L().logged)}
+  else if(b.id==='addB')openAdd();
+  else if(b.id==='rst'){state.leads=makeData();state.day=today();save();render()}});
+app.addEventListener('change',e=>{const s=e.target;
+  if(s.id==='me'){state.me=+s.value;save();render()}
+  else if(s.dataset.stage){const l=state.leads.find(x=>x.id==s.dataset.stage),v=+s.value;l.stage=v;l.last=0;l.log.push(0);
+    if(v>=4){l.next=null;l.closed=0}else{l.closed=null;if(l.next==null||l.next<0)l.next=2}save();render()}});
+app.addEventListener('input',e=>{if(e.target.id==='q'){state.q=e.target.value;const pos=e.target.selectionStart;render();const q=document.getElementById('q');q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}});
+tRep.onclick=()=>{location.hash='rep'};tMgr.onclick=()=>{location.hash='manager'};
+tLang.onclick=()=>{state.lang=state.lang==='ar'?'en':'ar';save();render()};
+addEventListener('hashchange',render);
+setInterval(tick,1000);
+render();
+}
+</script>
+</body>
+</html>
